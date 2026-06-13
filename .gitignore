@@ -28,6 +28,7 @@ state/
 *.jpg
 *.jpeg
 *.png
+!readme_ex.jpg
 !.gitkeep
 
 # OS

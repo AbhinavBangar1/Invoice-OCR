@@ -29,33 +29,33 @@ def print_step(step_num, step_name):
 def print_result_summary(result):
     """Print nice summary of extraction results"""
     print("\n" + "="*60)
-    print("  📊 EXTRACTION SUMMARY")
+    print("  EXTRACTION SUMMARY")
     print("="*60)
     
     data = result['final_result']
     
-    print(f"\n✓ Overall Confidence: {result['confidence']}%")
-    print(f"✓ Extraction Methods: {', '.join(data['extraction_methods'])}")
+    print(f"\n Overall Confidence: {result['confidence']}%")
+    print(f" Extraction Methods: {', '.join(data['extraction_methods'])}")
     
-    print("\n📋 EXTRACTED DATA:")
+    print("\nEXTRACTED DATA:")
     print(f"  Vendor: {data['vendor_name']}")
     print(f"  Invoice #: {data['invoice_number']}")
     print(f"  Date: {data['date']}")
     print(f"  Total Amount: {data['total_amount']}")
     
     if data['items']:
-        print(f"\n  📦 Items ({len(data['items'])}):")
+        print(f"\n  Items ({len(data['items'])}):")
         for i, item in enumerate(data['items'][:5], 1):  # Show first 5
             print(f"    {i}. {item['name']} - Qty: {item['quantity']} - Total: {item['total']}")
         if len(data['items']) > 5:
-            print(f"    ... and {len(data['items']) - 5} more items")
+            print(f" and {len(data['items']) - 5} more items")
     
     if data.get('validation_notes'):
-        print("\n  ⚠️  Validation Notes:")
+        print("\n  Validation Notes:")
         for note in data['validation_notes']:
             print(f"    - {note}")
     
-    print(f"\n✓ Full results saved to: {result['file']}")
+    print(f"\nFull results saved to: {result['file']}")
     print("="*60 + "\n")
 
 
@@ -65,13 +65,13 @@ def main(image_path):
     """
     start_time = datetime.now()
     
-    print(f"📅 Started: {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"📁 Input Image: {image_path}\n")
+    print(f"Started: {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Input Image: {image_path}\n")
     
     # Validate image exists
     image_path = Path(image_path)
     if not image_path.exists():
-        print(f"❌ Error: Image not found: {image_path}")
+        print(f"Error: Image not found: {image_path}")
         sys.exit(1)
     
     try:
@@ -79,14 +79,14 @@ def main(image_path):
         print_step(1, "OCR Extraction with Tesseract")
         ocr_extractor = OCRExtractor()
         ocr_result = ocr_extractor.extract(image_path)
-        print(f"✓ Extracted {ocr_result['total_entries']} OCR entries")
-        print(f"✓ High confidence entries: {ocr_result['high_confidence']}")
+        print(f" Extracted {ocr_result['total_entries']} OCR entries")
+        print(f" High confidence entries: {ocr_result['high_confidence']}")
         
         # STEP 2: Preprocessing
         print_step(2, "Preprocessing & Structuring OCR Data")
         preprocessor = OCRPreprocessor()
         preprocess_result = preprocessor.process()
-        print(f"✓ Structured into {preprocess_result['structured_rows']['total_rows']} rows")
+        print(f" Structured into {preprocess_result['structured_rows']['total_rows']} rows")
         
         # STEP 3: Donut Extraction (optional)
         donut_result = None
@@ -95,12 +95,12 @@ def main(image_path):
             try:
                 donut_extractor = DonutExtractor()
                 donut_result = donut_extractor.extract(image_path)
-                print("✓ Donut extraction successful")
+                print(" Donut extraction successful")
             except Exception as e:
-                print(f"⚠️  Donut extraction failed: {e}")
-                print("⚠️  Continuing without Donut results...")
+                print(f"Donut extraction failed: {e}")
+                print("Continuing without Donut results")
         else:
-            print("\n⏭️  Skipping Donut (USE_DONUT=False in config)")
+            print("\nSkipping Donut (USE_DONUT=False in config)")
         
         # STEP 4: Qwen LLM Extraction
         qwen_result = None
@@ -109,12 +109,12 @@ def main(image_path):
             try:
                 qwen_extractor = QwenExtractor()
                 qwen_result = qwen_extractor.extract()
-                print("✓ Qwen extraction successful")
+                print(" Qwen extraction successful")
             except Exception as e:
-                print(f"⚠️  Qwen extraction failed: {e}")
-                print("⚠️  Continuing without Qwen results...")
+                print(f"Qwen extraction failed: {e}")
+                print("Continuing without Qwen results")
         else:
-            print("\n⏭️  Skipping Qwen (USE_QWEN=False in config)")
+            print("\nSkipping Qwen (USE_QWEN=False in config)")
         
         # STEP 5: Merge Results
         print_step(5, "Merging & Validating Results")
@@ -131,13 +131,13 @@ def main(image_path):
         end_time = datetime.now()
         duration = (end_time - start_time).total_seconds()
         
-        print(f"⏱️  Total processing time: {duration:.2f} seconds")
-        print(f"✅ EXTRACTION COMPLETE!\n")
+        print(f"Total processing time: {duration:.2f} seconds")
+        print(f"EXTRACTION COMPLETE!\n")
         
         return final_result
         
     except Exception as e:
-        print(f"\n❌ ERROR: {str(e)}")
+        print(f"\nERROR: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)
